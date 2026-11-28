@@ -1,7 +1,12 @@
 import glob
 from pathlib import Path
 
+import matplotlib
 import matplotlib.pyplot as plt
+
+# Render off-screen on every platform: macOS's default backend reports a 2x
+# pixel ratio, which shifts tight_layout and makes plots differ from Linux
+matplotlib.use("Agg")
 
 KEFF_PATTERN = "K EFFECTIVE"
 # Omit the Matplotlib version so regenerated PNGs only change when the plot does
