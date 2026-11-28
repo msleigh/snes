@@ -1,6 +1,7 @@
-import matplotlib.pyplot as plt
 import glob
 from pathlib import Path
+
+import matplotlib.pyplot as plt
 
 KEFF_PATTERN = "K EFFECTIVE"
 PLOT_OUTPUTS = [
@@ -120,6 +121,7 @@ def add_material_annotations(ax):
     ax.axvline(x=3.0, color="gray", linestyle=":", alpha=0.5)
     ax.axvline(x=5.0, color="gray", linestyle=":", alpha=0.5)
 
+
 def plot_keff_results():
     """Plot k-effective values for both schemes."""
     snes = extract_keff_values("qa/*.outs")
@@ -167,8 +169,8 @@ def plot_reed_flux_comparison():
     ax1.text(6.5, 0.01, "Mat 4\nσ=1", ha="center", fontsize=8)
 
     rel_diff = [
-        (s - l) / s * 100 if abs(s) > 1e-10 else 0
-        for s, l in zip(flux_snes, flux_snel)
+        (snes_val - snel_val) / snes_val * 100 if abs(snes_val) > 1e-10 else 0
+        for snes_val, snel_val in zip(flux_snes, flux_snel)
     ]
     ax2.plot(pos_snes, rel_diff, "k-", linewidth=1)
     ax2.set_xlabel("Position x (cm)")

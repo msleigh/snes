@@ -21,3 +21,4 @@ mkdocs/docs/images/
 mkdocs/docs/ford/
 .claude/
 build/
+__pycache__/

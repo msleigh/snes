@@ -1,11 +1,4 @@
 repos:
-- repo: local
-  hooks:
-  - id: strip-notebook-output
-    name: Strip Jupyter Notebook Output
-    language: system
-    entry: uv run jupyter nbconvert --clear-output --inplace
-    files: \.ipynb$
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: v6.0.0
   hooks:
@@ -22,3 +15,9 @@ repos:
   rev: v0.11.0.1
   hooks:
   - id: shellcheck
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.17.6
+  hooks:
+  - id: ruff-check
+    args: [--fix]
+  - id: ruff-format
