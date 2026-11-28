@@ -1,9 +1,16 @@
 import glob
 from pathlib import Path
 
+import matplotlib
 import matplotlib.pyplot as plt
 
+# Render off-screen on every platform: macOS's default backend reports a 2x
+# pixel ratio, which shifts tight_layout and makes plots differ from Linux
+matplotlib.use("Agg")
+
 KEFF_PATTERN = "K EFFECTIVE"
+# Omit the Matplotlib version so regenerated PNGs only change when the plot does
+PNG_METADATA = {"Software": None}
 PLOT_OUTPUTS = [
     "images/figures/keff_results.png",
     "images/figures/test11_flux_comparison.png",
@@ -143,7 +150,7 @@ def plot_keff_results():
     plt.legend(fontsize=18, shadow=True, borderpad=1.0, labelspacing=1.2)
     plt.grid()
     plt.xticks(x)
-    plt.savefig(PLOT_OUTPUTS[0])
+    plt.savefig(PLOT_OUTPUTS[0], metadata=PNG_METADATA)
     plt.close()
 
 
@@ -181,7 +188,7 @@ def plot_reed_flux_comparison():
     add_material_annotations(ax2)
 
     plt.tight_layout()
-    plt.savefig(PLOT_OUTPUTS[1], dpi=150)
+    plt.savefig(PLOT_OUTPUTS[1], dpi=150, metadata=PNG_METADATA)
     plt.close(fig)
 
 
