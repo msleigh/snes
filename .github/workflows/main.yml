@@ -21,6 +21,8 @@ jobs:
       - name: Build
         id: docker_build
         uses: docker/build-push-action@v7
+        with:
+          context: .
 
       - name: Image digest
         run: echo ${{ steps.docker_build.outputs.digest }}
