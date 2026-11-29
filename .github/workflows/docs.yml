@@ -14,6 +14,16 @@ jobs:
       DOCS_SSH_USER: ${{ secrets.DOCS_SSH_USER }}
       DOCS_SSH_HOST: ${{ secrets.DOCS_SSH_HOST }}
       DOCS_SSH_PATH: ${{ secrets.DOCS_SSH_PATH }}
+      # Deploy only from main, and only when all the deploy secrets are set
+      DEPLOY: >-
+        ${{
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          secrets.DOCS_SSH_PRIVATE_KEY != '' &&
+          secrets.DOCS_SSH_USER != '' &&
+          secrets.DOCS_SSH_HOST != '' &&
+          secrets.DOCS_SSH_PATH != ''
+        }}
     defaults:
       run:
         shell: bash -l {0}
@@ -32,34 +42,15 @@ jobs:
         run: |
           set -e
           uv run make -C docs html
-      - name: Deploy docs via SSH
-        if: >-
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' &&
-          env.DOCS_SSH_PRIVATE_KEY != '' &&
-          env.DOCS_SSH_USER != '' &&
-          env.DOCS_SSH_HOST != '' &&
-          env.DOCS_SSH_PATH != ''
+      - name: Load deploy key
+        if: env.DEPLOY == 'true'
         uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ env.DOCS_SSH_PRIVATE_KEY }}
-      - name: Disable strict host key checking
-        if: >-
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' &&
-          env.DOCS_SSH_PRIVATE_KEY != '' &&
-          env.DOCS_SSH_USER != '' &&
-          env.DOCS_SSH_HOST != '' &&
-          env.DOCS_SSH_PATH != ''
+      - name: Deploy docs via SSH
+        if: env.DEPLOY == 'true'
         run: |
+          set -e
           mkdir -p ~/.ssh
           echo "StrictHostKeyChecking no" >> ~/.ssh/config
-      - if: >-
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' &&
-          env.DOCS_SSH_PRIVATE_KEY != '' &&
-          env.DOCS_SSH_USER != '' &&
-          env.DOCS_SSH_HOST != '' &&
-          env.DOCS_SSH_PATH != ''
-        run: |
-          rsync -avz --delete mkdocs/site/ ${{ env.DOCS_SSH_USER }}@${{ env.DOCS_SSH_HOST }}:${{ env.DOCS_SSH_PATH }}
+          rsync -avz --delete mkdocs/site/ "${DOCS_SSH_USER}@${DOCS_SSH_HOST}:${DOCS_SSH_PATH}"
